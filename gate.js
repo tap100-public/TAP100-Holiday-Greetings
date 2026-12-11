@@ -2,10 +2,10 @@
 'use strict';
 var $=function(id){return document.getElementById(id);};
 var reduce=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-function safe(fn){try{fn();}catch(error){console.error('Gift effect failed:',error);}}
+function safe(fn){try{fn();}catch(error){console.error('Message effect failed:',error);}}
 /* personalisation: ?to=Contoso */
 var to=null;try{to=new URLSearchParams(location.search).get('to');}catch(e){}
-if(to){to=to.slice(0,40);$('giftTitle').innerHTML='';$('giftTitle').appendChild(document.createTextNode('A gift for '));var em=document.createElement('em');em.textContent=to;$('giftTitle').appendChild(em);}
+if(to){to=to.slice(0,40);$('giftTitle').innerHTML='';$('giftTitle').appendChild(document.createTextNode('A thank-you for '));var em=document.createElement('em');em.textContent=to;$('giftTitle').appendChild(em);}
 
 /* canvases */
 var sky=$('sky'),sx=sky.getContext('2d'),fc=$('fx'),fx=fc.getContext('2d'),W=0,H=0,DPR=Math.min(2,window.devicePixelRatio||1);
@@ -79,7 +79,7 @@ async function tryUnlock(e){
   if(unlocking||contentKey)return;
   var code=$('pw').value.trim().toUpperCase().replace(/\s+/g,'');
   if(!code){$('msg').textContent='Please enter your secret code.';return;}
-  if(!window.isSecureContext||!crypto.subtle){$('msg').textContent='A secure HTTPS connection is required to unlock your gift.';return;}
+  if(!window.isSecureContext||!crypto.subtle){$('msg').textContent='A secure HTTPS connection is required to unlock your message.';return;}
   unlocking=true;$('unlockBtn').disabled=true;$('msg').textContent='Checking your code...';
   safe(audio);
   try{
@@ -97,13 +97,13 @@ async function tryUnlock(e){
       requestAnimationFrame(function(){$('giftStage').classList.remove('hidden');$('openBtn').focus();});
     },750);
   }catch(error){
-    console.error('Gift unlock failed:',error);$('msg').textContent='Unable to unlock right now. Please check your connection and try again.';
+    console.error('Message unlock failed:',error);$('msg').textContent='Unable to unlock right now. Please check your connection and try again.';
   }finally{unlocking=false;$('unlockBtn').disabled=false;}
 }
 async function mountGift(){
   if(giftPlayer)return;
   var response=await fetch('gift.enc',{cache:'no-store'});
-  if(!response.ok)throw new Error('Unable to load your gift ('+response.status+').');
+  if(!response.ok)throw new Error('Unable to load your message ('+response.status+').');
   var plaintext=await crypto.subtle.decrypt({name:'AES-GCM',iv:fromBase64(unlockConfig.payloadIv)},contentKey,await response.arrayBuffer());
   var payload=JSON.parse(new TextDecoder().decode(plaintext));
   var audioUrl=URL.createObjectURL(new Blob([fromBase64(payload.audio)],{type:'audio/mpeg'}));
@@ -125,7 +125,7 @@ function rewrapGift(){
 }
 async function openGift(){
   if(!contentKey||opened)return;
-  opened=true;safe(audio);$('openBtn').disabled=true;$('openBtn').textContent='Opening...';$('openStatus').textContent='Loading your gift...';
+  opened=true;safe(audio);$('openBtn').disabled=true;$('openBtn').textContent='Opening...';$('openStatus').textContent='Loading your message...';
   try{
     // Nothing from the gift is fetched or mounted until this explicit open action.
     var ready=mountGift();
@@ -140,11 +140,11 @@ async function openGift(){
     $('thanksTitle').setAttribute('tabindex','-1');$('thanksTitle').focus();giftPlayer.play(0);
     $('openStatus').textContent='';
   }catch(error){
-    console.error('Gift opening failed:',error);$('openStatus').textContent='Your gift could not be opened. Please check your connection and try again.';
+    console.error('Message opening failed:',error);$('openStatus').textContent='Your message could not be opened. Please check your connection and try again.';
     // Let pending animation callbacks finish before allowing a retry.
     await new Promise(function(resolve){setTimeout(resolve,2700);});
     opened=false;$('gift').className='gift';
-  }finally{$('openBtn').disabled=false;$('openBtn').textContent='Open your gift';}
+  }finally{$('openBtn').disabled=false;$('openBtn').textContent='Open your thank-you message';}
 }
 $('unlockBtn').addEventListener('click',tryUnlock);
 $('pw').addEventListener('keydown',function(e){if(e.key==='Enter')tryUnlock(e);});
